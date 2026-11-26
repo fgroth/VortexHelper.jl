@@ -1,5 +1,5 @@
 using GadgetIO
-using Formatting
+using Printf
 
 global test_runs = "/home/moon/fgroth/phd/test_runs/test_collection/test_runs/"
 """
@@ -42,7 +42,7 @@ function run_vortex(cluster::String, method::String;
     
     last_snapnum=zeros(Int64,1)
     for snapnum in end_snap_num:-1:start_snap_num
-        if isdir(joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*sprintf1("%03d",snapnum)))
+        if isdir(joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*@printf("%03d",snapnum)))
             last_snapnum[1] = snapnum
             break
         else
@@ -122,7 +122,7 @@ function run_vortex(cluster::String, method::String;
     write(run_sh, "\n")
     write(run_sh,"./"*vortex_exec*"\n")
     if slurm_submission
-        write(run_sh, "mv -f output_files "*joinpath(vortex_output, sprintf1("%03d",snaps_todo[1]))*"\n")
+        write(run_sh, "mv -f output_files "*joinpath(vortex_output, @printf("%03d",snaps_todo[1]))*"\n")
         write(run_sh, "cd "*this_dir*"\n")
         if !keep_tmp_dir
             write(run_sh, "rm -rf "*tmp_dir*"\n")
@@ -137,8 +137,8 @@ function run_vortex(cluster::String, method::String;
     
     for i_snap in snaps_todo
         println("running ",i_snap)
-        snap = joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*sprintf1("%03d",i_snap), "snap_"*sprintf1("%03d",i_snap))
-        sub = joinpath(test_runs * "out_"*cluster*"_"*method, "groups_"*sprintf1("%03d",i_snap), "sub_"*sprintf1("%03d",i_snap))
+        snap = joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*@printf("%03d",i_snap), "snap_"*@printf("%03d",i_snap))
+        sub = joinpath(test_runs * "out_"*cluster*"_"*method, "groups_"*@printf("%03d",i_snap), "sub_"*@printf("%03d",i_snap))
 
         halo_positions = read_subfind(sub, "GPOS")
         
@@ -156,18 +156,18 @@ function run_vortex(cluster::String, method::String;
         println(this_par, "***********************************************************************")
         println(this_par, "Files: first, last, every, num files per snapshot -------------------->")
         # adjust snap number
-        n_snap = sum(startswith.(readdir(joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*sprintf1("%03d",i_snap))), "snap_"*sprintf1("%03d",i_snap)))
-        println(this_par, sprintf1("%d",i_snap)*","*sprintf1("%d",i_snap)*",1,"*sprintf1("%d",n_snap)*"")
+        n_snap = sum(startswith.(readdir(joinpath(test_runs, "out_"*cluster*"_"*method, "snapdir_"*@printf("%03d",i_snap))), "snap_"*@printf("%03d",i_snap)))
+        println(this_par, @printf("%d",i_snap)*","*@printf("%d",i_snap)*",1,"*@printf("%d",n_snap)*"")
         println(this_par, "Cells per direction (NX,NY,NZ) --------------------------------------->")
-        println(this_par, sprintf1("%d",cells_per_direction)*","*sprintf1("%d",cells_per_direction)*","*sprintf1("%d",cells_per_direction)*"")
+        println(this_par, @printf("%d",cells_per_direction)*","*@printf("%d",cells_per_direction)*","*@printf("%d",cells_per_direction)*"")
         println(this_par, "Max box sidelength (in input length units) --------------------------->")
         # adjust size
         size = 25e3
-        println(this_par, sprintf1("%f",2*size)*"")
+        println(this_par, @printf("%f",2*size)*"")
         println(this_par, "Domain to keep particles (in input length units; x1,x2,y1,y2,z1,z2) -->")
-        println(this_par, sprintf1("%f",first_halo_position[1]-size)*","*sprintf1("%f",first_halo_position[1]+size)*","*
-            sprintf1("%f",first_halo_position[2]-size)*","*sprintf1("%f",first_halo_position[2]+size)*","*
-            sprintf1("%f",first_halo_position[3]-size)*","*sprintf1("%f",first_halo_position[3]+size)*"")
+        println(this_par, @printf("%f",first_halo_position[1]-size)*","*@printf("%f",first_halo_position[1]+size)*","*
+            @printf("%f",first_halo_position[2]-size)*","*@printf("%f",first_halo_position[2]+size)*","*
+            @printf("%f",first_halo_position[3]-size)*","*@printf("%f",first_halo_position[3]+size)*"")
         println(this_par, "***********************************************************************")
         println(this_par, "*       Output customisation (0=no, 1=yes)                            *")
         println(this_par, "***********************************************************************")
@@ -187,11 +187,11 @@ function run_vortex(cluster::String, method::String;
         println(this_par, "*       Mesh creation parameters                                      *")
         println(this_par, "***********************************************************************")
         println(this_par, "Number of levels ----------------------------------------------------->")
-        println(this_par, sprintf1("%d",n_levels)*"")
+        println(this_par, @printf("%d",n_levels)*"")
         println(this_par, "Number of particles for a cell to be refinable ----------------------->")
-        println(this_par, sprintf1("%d",n_particles_refinement)*"")
+        println(this_par, @printf("%d",n_particles_refinement)*"")
         println(this_par, "Minimum size of a refinement patch to be accepted -------------------->")
-        println(this_par, sprintf1("%d", minimum_refinement_patchsize))
+        println(this_par, @printf("%d", minimum_refinement_patchsize))
         println(this_par, "Cells not to be refined from the border (base grid) ------------------>")
         println(this_par, "2")
         println(this_par, "***********************************************************************")
@@ -219,11 +219,11 @@ function run_vortex(cluster::String, method::String;
         else # filtering_length > 0
             filtering = 2
         end
-        println(this_par, sprintf1("%d", filtering)*"")
+        println(this_par, @printf("%d", filtering)*"")
         println(this_par, "Filtering parameters: tolerance, growing step, max. num. of its. ----->")
         println(this_par, "0.1,1.05,200")
         println(this_par, "Maximum (for multiscale) or fix filt. length (input length units) ---->")
-        println(this_par, sprintf1("%g",abs(filtering_length)))
+        println(this_par, @printf("%g",abs(filtering_length)))
         println(this_par, "Smooth filtering length before applying the filter (0=no, 1=yes) ----->")
         println(this_par, smooth_filtering ? "1" : "0")
         println(this_par, "***********************************************************************")
@@ -246,7 +246,7 @@ function run_vortex(cluster::String, method::String;
         else
             run(`./run.sh`)
             # move the output files to a standardized directory
-            mv("output_files",joinpath(vortex_output, sprintf1("%03d",i_snap)),force=true)
+            mv("output_files",joinpath(vortex_output, @printf("%03d",i_snap)),force=true)
         end
     end
     
@@ -268,7 +268,7 @@ function vortex_output_directory(cluster::AbstractString, method::AbstractString
     if filtering_length < 0
         prefix = "multi-filtered_"
     elseif filtering_length > 0
-        prefix = "filtered-"*sprintf1("%g",filtering_length)*"_"
+        prefix = "filtered-"*@printf("%g",filtering_length)*"_"
     else # filtering_length == 0
         prefix = "unfiltered_"
     end
